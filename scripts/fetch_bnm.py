@@ -11,7 +11,7 @@ OUTPUT_PATH = "data/bnm_rates.json"
 MYT = timezone(timedelta(hours=8))
 
 # Atur awal bulan & tahun data historis yang ingin ditarik
-BACKFILL_START_YEAR = 2025
+BACKFILL_START_YEAR = 1997
 BACKFILL_START_MONTH = 1
 
 # 12 mata uang utama untuk tarikan historis (agar cepat & aman dari limit API BNM)

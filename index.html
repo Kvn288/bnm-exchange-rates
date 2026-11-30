@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNM Exchange Rates — Classic View &amp; Monthly Calculator</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bnm: {
+              navy: '#003366',
+              navyDark: '#002244',
+              navyLight: '#0A4A8A',
+              gold: '#C5A059',
+              goldLight: '#FBF8F1',
+              goldDark: '#A6833E',
+              slateBg: '#F4F6F9',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Corporate Financial Tabular Numerals & Custom Scrollbars */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Table Enhancements */
+    .table-scroll-container {
+      max-height: 540px;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 #F8FAFC;
+    }
+
+    .table-scroll-container::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .table-scroll-container::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+
+    .table-scroll-container::-webkit-scrollbar-thumb {
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+      border: 2px solid #F8FAFC;
+    }
+
+    .sticky-col-shadow {
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Smooth Toast Animation */
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toast-enter {
+      animation: slideInUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-bnm-navy selection:text-white">
+
+  <!-- Top Corporate Header -->
+  <header class="bg-bnm-navy text-white border-b-4 border-bnm-gold shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- Minimalist Emblem SVG -->
+          <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-white/10 border border-bnm-gold/60 flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6 text-bnm-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-7 4v2h14V7l-7-4zM5 21h14M7 10v7m5-7v7m5-7v7" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+                BNM Exchange Rates
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-bnm-gold/20 text-bnm-gold border border-bnm-gold/40">
+                Classic View &amp; Monthly Calculator
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Portal Kurs Interbank Kuala Lumpur untuk Pembukuan, Revaluasi &amp; Pelaporan Keuangan
+            </p>
+          </div>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div id="statusBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 border border-white/20 text-white">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="statusText">Data BNM Okt 2026 (Tersedia Offline)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Filter Panel (Classic BNM Interface) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-bnm-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          <h2 class="text-sm font-semibold text-bnm-navy tracking-wide uppercase">
+            Filter Kurs BNM (Tampilan Klasik)
+          </h2>
+        </div>
+        <span class="text-xs text-slate-500">
+          Interbank FX Market Kuala Lumpur (0900, 1200, 1700) &amp; Counter Rate (1130)
+        </span>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Row 1: Classic Dropdown Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- From -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              From (Dari)
+            </label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <select id="fromMonth" class="col-span-3 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none"></select>
+              <select id="fromYear" class="col-span-2 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none tabular-nums"></select>
+            </div>
+          </div>
+
+          <!-- To -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              To (Sampai)
+            </label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <select id="toMonth" class="col-span-3 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none"></select>
+              <select id="toYear" class="col-span-2 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none tabular-nums"></select>
+            </div>
+          </div>
+
+          <!-- For Session -->
+          <div>
+            <label for="sessionSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              For Session (Sesi)
+            </label>
+            <select id="sessionSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none tabular-nums">
+              <option value="0900">0900 (Pagi)</option>
+              <option value="1130">1130 (Counter Bank)</option>
+              <option value="1200" selected>1200 (Siang / Standar)</option>
+              <option value="1700">1700 (Penutupan)</option>
+            </select>
+          </div>
+
+          <!-- Rate Type -->
+          <div>
+            <label for="rateTypeSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              Rate Type (Jenis Kurs)
+            </label>
+            <select id="rateTypeSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none">
+              <option value="middle" selected>Middle Rate</option>
+              <option value="buying">Buying (Beli)</option>
+              <option value="selling">Selling (Jual)</option>
+            </select>
+          </div>
+
+          <!-- Quotation -->
+          <div>
+            <label for="quotationSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              Quotation
+            </label>
+            <select id="quotationSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none">
+              <option value="rm_per_fx" selected>Ringgit / Foreign Currency</option>
+              <option value="fx_per_rm">Foreign Currency / Ringgit</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Action Buttons -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Fetch Live BNM API -->
+            <button id="btnFetchLive" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-bnm-navy hover:bg-bnm-navyDark active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <svg id="fetchSpinner" class="hidden w-4 h-4 animate-spin text-bnm-gold" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+              <svg id="fetchIcon" class="w-4 h-4 text-bnm-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Fetch Live BNM API</span>
+            </button>
+
+            <!-- Import CSV -->
+            <button id="btnImportCsv" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4 text-bnm-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Import CSV (BNM Open Data)</span>
+            </button>
+            <input id="csvFileInput" type="file" accept=".csv,.txt" class="hidden" />
+
+            <!-- API / Proxy Settings Toggle -->
+            <button id="btnToggleProxy" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-sm font-medium transition cursor-pointer">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>API / Proxy Settings</span>
+            </button>
+          </div>
+
+          <!-- Reset Offline Data Button (shown when viewing imported/live data) -->
+          <button id="btnResetOffline" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-bnm-navy hover:bg-bnm-navy/5 border border-bnm-navy/20 transition cursor-pointer">
+            <span>Kembali ke Data Offline Okt 2026</span>
+          </button>
+        </div>
+
+        <!-- Collapsible API / CORS Proxy Settings Panel -->
+        <div id="proxySettingsPanel" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-bnm-navy">Pengaturan CORS Proxy (Opsional — Gratis via Cloudflare Workers)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Browser memblokir akses langsung ke <code class="px-1 py-0.5 bg-slate-200/70 rounded text-[11px]">api.bnm.gov.my</code> karena kebijakan keamanan CORS. Masukkan URL Worker gratis Anda agar tombol <strong>Fetch Live BNM API</strong> berjalan otomatis.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="proxyUrlInput" type="url" placeholder="Contoh: https://bnm-proxy.namaanda.workers.dev/?url=" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none" />
+            <div class="flex gap-2">
+              <button id="btnSaveProxy" type="button" class="px-4 py-2 rounded-lg bg-bnm-navy hover:bg-bnm-navyDark text-white text-xs font-semibold transition cursor-pointer">
+                Simpan Proxy
+              </button>
+              <button id="btnClearProxy" type="button" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-medium transition cursor-pointer">
+                Hapus
+              </button>
+            </div>
+          </div>
+
+          <details class="text-xs text-slate-600">
+            <summary class="cursor-pointer font-medium text-bnm-navy hover:underline select-none">
+              Lihat kode Cloudflare Worker gratis (10 baris) untuk Proxy BNM API
+            </summary>
+            <div class="mt-2 relative">
+              <pre id="workerCodeBlock" class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto text-[11px] leading-relaxed">export default {
+  async fetch(request) {
+    const target = new URL(request.url).searchParams.get("url");
+    if (!target || !target.startsWith("https://api.bnm.gov.my/")) {
+      return new Response("Invalid URL", { status: 400 });
+    }
+    const resp = await fetch(target, {
+      headers: { "Accept": "application/vnd.BNM.API.v1+json" }
+    });
+    const body = await resp.text();
+    return new Response(body, {
+      status: resp.status,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      }
+    });
+  }
+};</pre>
+              <button id="btnCopyWorker" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] font-medium transition cursor-pointer">
+                Salin Kode
+              </button>
+            </div>
+          </details>
+        </div>
+
+        <!-- Dynamic Inline Notice (CORS / Simulated Spread / Info) -->
+        <div id="corsAlertBox" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div class="flex-1 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-semibold text-amber-950">Koneksi Langsung ke BNM API Diblokir oleh Browser (CORS)</p>
+                <button id="btnCloseCorsAlert" type="button" class="text-amber-700 hover:text-amber-950 text-xs font-semibold cursor-pointer">Tutup</button>
+              </div>
+              <p class="text-xs leading-relaxed text-amber-900/90">
+                Server <code class="px-1 py-0.5 bg-amber-200/60 rounded">api.bnm.gov.my</code> tidak mengizinkan permintaan langsung dari browser tanpa perantara (CORS). Anda memiliki 2 solusi gratis:
+              </p>
+              <ol class="list-decimal list-inside text-xs space-y-1 text-amber-900/90">
+                <li><strong>Cara Tercepat (Tanpa Setup):</strong> Unduh CSV resmi dari <a href="https://data.bnm.gov.my/data-catalogue/exchangerates_daily_1200" target="_blank" rel="noopener" class="underline font-semibold">data.bnm.gov.my</a> atau <a href="https://financialmarkets.bnm.gov.my/data-download-exchange-rates" target="_blank" rel="noopener" class="underline font-semibold">financialmarkets.bnm.gov.my</a>, lalu klik tombol <strong>Import CSV (BNM Open Data)</strong> di atas.</li>
+                <li><strong>Cara Otomatis (Live API):</strong> Tempelkan URL <em>Cloudflare Worker</em> gratis di menu <strong>API / Proxy Settings</strong> di atas (kode Worker sudah tersedia siap salin).</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div id="simulatedNotice" class="hidden rounded-xl border border-bnm-gold/50 bg-bnm-goldLight px-4 py-2.5 text-xs text-slate-700 flex items-center gap-2">
+          <svg class="w-4 h-4 text-bnm-goldDark flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>
+            <strong>Catatan Simulasi Spread:</strong> Pada data offline Oktober 2026, kurs <em>Buying</em> (-0,25%) dan <em>Selling</em> (+0,25%) dihitung sebagai estimasi dari <em>Middle Rate</em> resmi BNM. Gunakan <strong>Live BNM API</strong> atau <strong>Import CSV</strong> untuk angka Buying/Selling persis dari BNM.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Tabs Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Tab Navigation -->
+      <div class="border-b border-slate-200 bg-slate-50/70 px-4 sm:px-6">
+        <nav class="flex flex-wrap -mb-px gap-1 sm:gap-4" aria-label="Tabs">
+          <button data-tab="daily" class="tab-btn group inline-flex items-center gap-2 py-3.5 px-3 border-b-2 font-semibold text-sm transition cursor-pointer border-bnm-navy text-bnm-navy">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Daily Exchange Rates</span>
+          </button>
+
+          <button data-tab="monthly" class="tab-btn group inline-flex items-center gap-2 py-3.5 px-3 border-b-2 font-medium text-sm transition cursor-pointer border-transparent text-slate-500 hover:text-bnm-navy hover:border-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>Monthly Summary (Avg &amp; Closing)</span>
+          </button>
+
+          <button data-tab="lookup" class="tab-btn group inline-flex items-center gap-2 py-3.5 px-3 border-b-2 font-medium text-sm transition cursor-pointer border-transparent text-slate-500 hover:text-bnm-navy hover:border-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Cek Tanggal &amp; Konverter (VLOOKUP)</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- ==================== TAB 1: DAILY EXCHANGE RATES ==================== -->
+      <div id="tab-daily" class="tab-panel p-5 space-y-4">
+        <!-- Toolbar: Presets & Export -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Tampilan Mata Uang:</span>
+            <button id="presetMain" type="button" class="preset-pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-bnm-navy text-white shadow-sm">
+              Utama (USD, SGD, IDR100, EUR, CNY)
+            </button>
+            <button id="presetAll" type="button" class="preset-pill px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Semua Mata Uang (12)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnCopyDaily" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4 text-bnm-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>Salin untuk Excel</span>
+            </button>
+
+            <button id="btnExportDailyCsv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-bnm-gold hover:bg-bnm-goldDark text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Export CSV (Siap VLOOKUP)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Meta Info Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-slate-50 px-3.5 py-2 rounded-lg border border-slate-200/80">
+          <div id="dailySummaryInfo">Menampilkan 16 hari kerja (diurutkan menaik / ascending untuk VLOOKUP Excel)</div>
+          <div id="dailyQuotationInfo" class="font-medium text-bnm-navy">Quotation: MYR per 1 / 100 unit Mata Uang Asing</div>
+        </div>
+
+        <!-- Daily Data Table -->
+        <div class="table-scroll-container rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead id="dailyTableHead" class="bg-bnm-navy text-white sticky top-0 z-20"></thead>
+            <tbody id="dailyTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: MONTHLY SUMMARY ==================== -->
+      <div id="tab-monthly" class="tab-panel hidden p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-bnm-navy">Rekapitulasi Kurs Bulanan (P&amp;L &amp; Revaluasi Neraca)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Dikelompokkan otomatis per bulan berdasarkan data yang dimuat. <strong>Monthly Average</strong> digunakan untuk laporan Laba Rugi (P&amp;L), sedangkan <strong>Month-End Closing</strong> (hari kerja terakhir) digunakan untuk revaluasi saldo Neraca (Balance Sheet).
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <button id="btnCopyMonthly" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4 text-bnm-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>Salin untuk Excel</span>
+            </button>
+
+            <button id="btnExportMonthlyCsv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-bnm-gold hover:bg-bnm-goldDark text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Export Monthly CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-container rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-bnm-navy text-white sticky top-0 z-20">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider sticky left-0 bg-bnm-navy z-30">Periode</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Mata Uang</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Hari Kerja</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider bg-bnm-navyLight/60">Monthly Average (P&amp;L)</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider bg-bnm-gold/25 text-amber-100">Month-End Closing (Neraca)</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider">Tanggal Closing</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Min</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Max</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: VLOOKUP & CONVERTER ==================== -->
+      <div id="tab-lookup" class="tab-panel hidden p-5 space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Input Card -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-bnm-navy">Cek Kurs Tanggal &amp; Konverter</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Jika tanggal yang dipilih jatuh pada Sabtu, Minggu, atau hari libur, sistem otomatis mundur ke hari kerja terdekat sebelumnya (persis seperti rumus Excel <code class="px-1 bg-slate-200 rounded">VLOOKUP(...; TRUE)</code>).
+              </p>
+            </div>
+
+            <div>
+              <label for="lookupDate" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                Tanggal Dokumen / Transaksi
+              </label>
+              <input id="lookupDate" type="date" value="2026-10-18" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none tabular-nums" />
+              <p class="text-[11px] text-slate-500 mt-1">Contoh: 18 Okt 2026 adalah hari Minggu — otomatis mengambil kurs Jumat, 16 Okt 2026.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="lookupCurrency" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                  Mata Uang Asing
+                </label>
+                <select id="lookupCurrency" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none"></select>
+              </div>
+
+              <div>
+                <label for="lookupDirection" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                  Arah Konversi
+                </label>
+                <select id="lookupDirection" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none">
+                  <option value="fx_to_myr" selected>Valas &rarr; MYR (RM)</option>
+                  <option value="myr_to_fx">MYR (RM) &rarr; Valas</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="lookupAmount" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                Nominal Transaksi
+              </label>
+              <input id="lookupAmount" type="number" step="any" min="0" value="10000" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base font-semibold text-slate-900 focus:border-bnm-navy focus:ring-2 focus:ring-bnm-navy/20 outline-none tabular-nums" />
+            </div>
+          </div>
+
+          <!-- Right: Result Card -->
+          <div class="lg:col-span-7 flex flex-col justify-between bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div id="lookupResultContent" class="space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Excel Formula Helper -->
+            <div class="pt-4 border-t border-slate-100">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Referensi Rumus Excel (Pemisah Titik Koma ;)</span>
+                <button id="btnCopyFormula" type="button" class="text-xs font-semibold text-bnm-navy hover:underline cursor-pointer">Salin Rumus</button>
+              </div>
+              <code id="excelFormulaPreview" class="block w-full bg-slate-900 text-emerald-300 px-3.5 py-2.5 rounded-lg text-xs overflow-x-auto tabular-nums">
+                =VLOOKUP(B2; 'Exchange Rates BNM'!A:M; 2; TRUE)
+              </code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto bg-white border-t border-slate-200 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong>Sumber data: Bank Negara Malaysia (BNM Open API / Open Data).</strong>
+      </div>
+      <div>
+        Dirancang untuk tim Keuangan &amp; Akuntansi Korporat (Gulf Lubes Malaysia Sdn. Bhd.)
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS & PRE-LOADED VERIFIED BNM DATA (OCTOBER 2026, SESSION 1200)
+      // =========================================================================
+      const MONTHS = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      const MONTHS_SHORT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
+
+      const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+      const CURRENCY_META = {
+        USD:    { code: 'USD',    apiCode: 'USD', unit: 1,   name: 'US Dollar' },
+        SGD:    { code: 'SGD',    apiCode: 'SGD', unit: 1,   name: 'Singapore Dollar' },
+        IDR100: { code: 'IDR100', apiCode: 'IDR', unit: 100, name: 'Indonesian Rupiah (100)' },
+        EUR:    { code: 'EUR',    apiCode: 'EUR', unit: 1,   name: 'Euro' },
+        GBP:    { code: 'GBP',    apiCode: 'GBP', unit: 1,   name: 'British Pound' },
+        CNY:    { code: 'CNY',    apiCode: 'CNY', unit: 1,   name: 'Chinese Renminbi' },
+        JPY100: { code: 'JPY100', apiCode: 'JPY', unit: 100, name: 'Japanese Yen (100)' },
+        AUD:    { code: 'AUD',    apiCode: 'AUD', unit: 1,   name: 'Australian Dollar' },
+        THB100: { code: 'THB100', apiCode: 'THB', unit: 100, name: 'Thai Baht (100)' },
+        HKD100: { code: 'HKD100', apiCode: 'HKD', unit: 100, name: 'Hong Kong Dollar (100)' },
+        CHF:    { code: 'CHF',    apiCode: 'CHF', unit: 1,   name: 'Swiss Franc' },
+        CAD:    { code: 'CAD',    apiCode: 'CAD', unit: 1,   name: 'Canadian Dollar' },
+      };
+
+      const MAIN_PRESET_CURRENCIES = ['USD', 'SGD', 'IDR100', 'EUR', 'CNY'];
+      const ALL_DEFAULT_CURRENCIES = Object.keys(CURRENCY_META);
+
+      const PRELOADED_DATES = [
+        '2026-10-01', '2026-10-02', '2026-10-05', '2026-10-06',
+        '2026-10-07', '2026-10-08', '2026-10-09', '2026-10-12',
+        '2026-10-13', '2026-10-14', '2026-10-15', '2026-10-16',
+        '2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22'
+      ];
+
+      const PRELOADED_MIDDLE_RATES = {
+        USD:    [4.0855, 4.0855, 4.0875, 4.0853, 4.0862, 4.0870, 4.0885, 4.0823, 4.0860, 4.0820, 4.0815, 4.0835, 4.0815, 4.0830, 4.0817, 4.0823],
+        SGD:    [3.1940, 3.1929, 3.1878, 3.1935, 3.1952, 3.1927, 3.1954, 3.1906, 3.1909, 3.1878, 3.1848, 3.1874, 3.1903, 3.1930, 3.1942, 3.1964],
+        IDR100: [0.0228, 0.0229, 0.0228, 0.0228, 0.0229, 0.0228, 0.0229, 0.0228, 0.0228, 0.0228, 0.0227, 0.0226, 0.0226, 0.0227, 0.0227, 0.0226],
+        EUR:    [4.6285, 4.5968, 4.5639, 4.5845, 4.5922, 4.5795, 4.5902, 4.5762, 4.5663, 4.5749, 4.5831, 4.5888, 4.5837, 4.5852, 4.5827, 4.5893],
+        GBP:    [5.4166, 5.3961, 5.3939, 5.4015, 5.4154, 5.3997, 5.4134, 5.4076, 5.4017, 5.4172, 5.4080, 5.4321, 5.4404, 5.4433, 5.4590, 5.4680],
+        CNY:    [0.6094, 0.6094, 0.6097, 0.6093, 0.6095, 0.6097, 0.6105, 0.6100, 0.6102, 0.6100, 0.6099, 0.6104, 0.6108, 0.6113, 0.6111, 0.6116],
+        JPY100: [2.5839, 2.5876, 2.5851, 2.5862, 2.5792, 2.5847, 2.5868, 2.5799, 2.5812, 2.5798, 2.5885, 2.5863, 2.5818, 2.5798, 2.5814, 2.5886],
+        AUD:    [2.8411, 2.8337, 2.8353, 2.8484, 2.8497, 2.8429, 2.8521, 2.8504, 2.8441, 2.8558, 2.8379, 2.8368, 2.8477, 2.8524, 2.8633, 2.8621],
+        THB100: [12.1574, 12.1647, 12.1363, 12.1386, 12.1453, 12.1528, 12.1827, 12.1786, 12.1680, 12.1669, 12.1686, 12.2005, 12.1781, 12.1536, 12.1297, 12.1297],
+        HKD100: [52.0695, 52.0685, 52.0886, 52.0583, 52.0671, 52.0806, 52.0981, 52.0184, 52.0659, 52.0123, 52.0112, 52.0350, 52.0092, 52.0260, 52.0098, 52.0310],
+        CHF:    [4.8878, 4.9267, 4.9167, 4.9149, 4.9039, 4.9078, 4.9244, 4.9181, 4.9049, 4.9060, 4.9267, 4.9401, 4.9524, 4.9494, 4.9442, 4.9617],
+        CAD:    [2.8688, 2.8747, 2.8604, 2.8640, 2.8730, 2.8660, 2.8764, 2.8632, 2.8643, 2.8742, 2.8744, 2.8810, 2.8905, 2.8993, 2.9025, 2.9083]
+      };
+
+      /**
+       * Build normalized records from the pre-loaded October 2026 dataset.
+       * Structure: [{ date: 'YYYY-MM-DD', rates: { USD: { middle, buying, selling, simulatedSpread }, ... } }]
+       */
+      function buildPreloadedDataset() {
+        return PRELOADED_DATES.map((dateStr, idx) => {
+          const rates = {};
+          ALL_DEFAULT_CURRENCIES.forEach((cur) => {
+            const mid = PRELOADED_MIDDLE_RATES[cur][idx];
+            rates[cur] = {
+              middle: mid,
+              buying: Number((mid * 0.9975).toFixed(4)),
+              selling: Number((mid * 1.0025).toFixed(4)),
+              simulatedSpread: true
+            };
+          });
+          return { date: dateStr, rates };
+        });
+      }
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        dataSource: 'offline', // 'offline' | 'live' | 'csv'
+        sourceLabel: 'Data BNM Okt 2026 (Tersedia Offline)',
+        records: buildPreloadedDataset(), // Always sorted ascending by date
+        availableCurrencies: [...ALL_DEFAULT_CURRENCIES],
+        currencyPreset: 'main', // 'main' | 'all'
+        activeTab: 'daily', // 'daily' | 'monthly' | 'lookup'
+        filters: {
+          fromMonth: 10,
+          fromYear: 2026,
+          toMonth: 10,
+          toYear: 2026,
+          session: '1200',
+          rateType: 'middle', // 'middle' | 'buying' | 'selling'
+          quotation: 'rm_per_fx' // 'rm_per_fx' | 'fx_per_rm'
+        },
+        proxyUrl: ''
+      };
+
+      // Load saved CORS proxy from localStorage safely
+      try {
+        const savedProxy = localStorage.getItem('bnm_custom_proxy_url');
+        if (savedProxy) state.proxyUrl = savedProxy;
+      } catch (e) {
+        // Ignore storage restrictions in sandboxed iframes
+      }
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const els = {
+        fromMonth: document.getElementById('fromMonth'),
+        fromYear: document.getElementById('fromYear'),
+        toMonth: document.getElementById('toMonth'),
+        toYear: document.getElementById('toYear'),
+        sessionSelect: document.getElementById('sessionSelect'),
+        rateTypeSelect: document.getElementById('rateTypeSelect'),
+        quotationSelect: document.getElementById('quotationSelect'),
+        btnFetchLive: document.getElementById('btnFetchLive'),
+        fetchSpinner: document.getElementById('fetchSpinner'),
+        fetchIcon: document.getElementById('fetchIcon'),
+        btnImportCsv: document.getElementById('btnImportCsv'),
+        csvFileInput: document.getElementById('csvFileInput'),
+        btnToggleProxy: document.getElementById('btnToggleProxy'),
+        proxySettingsPanel: document.getElementById('proxySettingsPanel'),
+        proxyUrlInput: document.getElementById('proxyUrlInput'),
+        btnSaveProxy: document.getElementById('btnSaveProxy'),
+        btnClearProxy: document.getElementById('btnClearProxy'),
+        btnCopyWorker: document.getElementById('btnCopyWorker'),
+        workerCodeBlock: document.getElementById('workerCodeBlock'),
+        btnResetOffline: document.getElementById('btnResetOffline'),
+        corsAlertBox: document.getElementById('corsAlertBox'),
+        btnCloseCorsAlert: document.getElementById('btnCloseCorsAlert'),
+        simulatedNotice: document.getElementById('simulatedNotice'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        presetMain: document.getElementById('presetMain'),
+        presetAll: document.getElementById('presetAll'),
+        dailySummaryInfo: document.getElementById('dailySummaryInfo'),
+        dailyQuotationInfo: document.getElementById('dailyQuotationInfo'),
+        dailyTableHead: document.getElementById('dailyTableHead'),
+        dailyTableBody: document.getElementById('dailyTableBody'),
+        btnCopyDaily: document.getElementById('btnCopyDaily'),
+        btnExportDailyCsv: document.getElementById('btnExportDailyCsv'),
+        monthlyTableBody: document.getElementById('monthlyTableBody'),
+        btnCopyMonthly: document.getElementById('btnCopyMonthly'),
+        btnExportMonthlyCsv: document.getElementById('btnExportMonthlyCsv'),
+        lookupDate: document.getElementById('lookupDate'),
+        lookupCurrency: document.getElementById('lookupCurrency'),
+        lookupDirection: document.getElementById('lookupDirection'),
+        lookupAmount: document.getElementById('lookupAmount'),
+        lookupResultContent: document.getElementById('lookupResultContent'),
+        excelFormulaPreview: document.getElementById('excelFormulaPreview'),
+        btnCopyFormula: document.getElementById('btnCopyFormula'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // =========================================================================
+      // 4. UTILITY FUNCTIONS
+      // =========================================================================
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-bnm-navy text-white border-bnm-gold',
+          warning: 'bg-amber-600 text-white border-amber-300',
+          error: 'bg-red-700 text-white border-red-300'
+        };
+        toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-l-4 shadow-lg text-xs sm:text-sm font-medium ${colors[type] || colors.success}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+
+      /**
+       * Safe clipboard copy compatible with sandboxed iframes (uses document.execCommand).
+       */
+      function copyTextToClipboard(text, successMsg) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          textarea.style.top = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast(successMsg || 'Berhasil disalin ke clipboard!', 'success');
+          } else {
+            showToast('Gagal menyalin otomatis. Silakan salin manual.', 'warning');
+          }
+        } catch (err) {
+          showToast('Tidak dapat mengakses clipboard di browser ini.', 'error');
+        }
+      }
+
+      function downloadCsvFile(filename, csvContent) {
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`File ${filename} berhasil diunduh.`, 'success');
+      }
+
+      function getCurrencyUnit(curCode) {
+        if (CURRENCY_META[curCode]) return CURRENCY_META[curCode].unit;
+        return curCode.endsWith('100') ? 100 : 1;
+      }
+
+      function getBaseCurrencyCode(curCode) {
+        if (CURRENCY_META[curCode]) return CURRENCY_META[curCode].apiCode;
+        return curCode.replace(/100$/, '');
+      }
+
+      function formatDisplayDate(isoDate) {
+        const [y, m, d] = isoDate.split('-').map(Number);
+        return `${d} ${MONTHS_SHORT[m - 1]} ${y}`;
+      }
+
+      function formatFullDateWithDay(isoDate) {
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dayName = DAYS_ID[dt.getDay()];
+        return `${dayName}, ${d} ${MONTHS_SHORT[m - 1]} ${y}`;
+      }
+
+      function formatMonthLabel(ym) {
+        const [y, m] = ym.split('-').map(Number);
+        return `${MONTHS[m - 1]} ${y}`;
+      }
+
+      /**
+       * Extract numeric rate according to active rateType & quotation mode.
+       */
+      function getDisplayRate(rateObj, curCode) {
+        if (!rateObj) return null;
+        const raw = rateObj[state.filters.rateType];
+        if (raw === null || raw === undefined || isNaN(raw) || raw === 0) return null;
+
+        if (state.filters.quotation === 'rm_per_fx') {
+          return raw;
+        }
+        // Foreign Currency per 1 Ringgit Malaysia: unit / (MYR per unit)
+        const unit = getCurrencyUnit(curCode);
+        return unit / raw;
+      }
+
+      function formatRateValue(val, curCode) {
+        if (val === null || val === undefined || isNaN(val)) return '—';
+        // When inverted for IDR100 (e.g., ~4385.96 IDR per 1 MYR), show 2–4 decimals cleanly
+        if (val >= 1000) return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return val.toFixed(4);
+      }
+
+      function getActiveCurrencies() {
+        if (state.currencyPreset === 'main') {
+          const matched = MAIN_PRESET_CURRENCIES.filter((c) => state.availableCurrencies.includes(c));
+          return matched.length > 0 ? matched : state.availableCurrencies.slice(0, 5);
+        }
+        return state.availableCurrencies;
+      }
+
+      function getFilteredRecords() {
+        const startYM = `${state.filters.fromYear}-${String(state.filters.fromMonth).padStart(2, '0')}`;
+        const endYM = `${state.filters.toYear}-${String(state.filters.toMonth).padStart(2, '0')}`;
+        const [minYM, maxYM] = startYM <= endYM ? [startYM, endYM] : [endYM, startYM];
+
+        return state.records
+          .filter((rec) => {
+            const ym = rec.date.slice(0, 7);
+            return ym >= minYM && ym <= maxYM;
+          })
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      // =========================================================================
+      // 5. RENDERING FUNCTIONS
+      // =========================================================================
+      function updateStatusUI() {
+        els.statusText.textContent = state.sourceLabel;
+        if (state.dataSource === 'live') {
+          els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          els.btnResetOffline.classList.remove('hidden');
+        } else if (state.dataSource === 'csv') {
+          els.statusDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+          els.btnResetOffline.classList.remove('hidden');
+        } else {
+          els.statusDot.className = 'w-2 h-2 rounded-full bg-bnm-gold';
+          els.btnResetOffline.classList.add('hidden');
+        }
+
+        // Show simulated spread notice if offline data & Buying/Selling selected
+        const showSimNotice = state.dataSource === 'offline' && state.filters.rateType !== 'middle';
+        els.simulatedNotice.classList.toggle('hidden', !showSimNotice);
+
+        // Update preset button count label
+        els.presetAll.textContent = `Semua Mata Uang (${state.availableCurrencies.length})`;
+      }
+
+      function renderDailyTable() {
+        const records = getFilteredRecords();
+        const currencies = getActiveCurrencies();
+        const isInverted = state.filters.quotation === 'fx_per_rm';
+
+        // Meta info strip
+        const rateLabel = state.filters.rateType === 'middle' ? 'Middle Rate' : state.filters.rateType === 'buying' ? 'Buying Rate' : 'Selling Rate';
+        els.dailySummaryInfo.textContent = records.length > 0
+          ? `Menampilkan ${records.length} hari kerja (${formatDisplayDate(records[0].date)} – ${formatDisplayDate(records[records.length - 1].date)}) • Sesi ${state.filters.session} • ${rateLabel}`
+          : 'Tidak ada data pada rentang bulan yang dipilih. Ubah rentang tanggal atau gunakan Fetch Live API / Import CSV.';
+
+        els.dailyQuotationInfo.textContent = isInverted
+          ? 'Quotation: Foreign Currency per 1 MYR (Inversi Otomatis)'
+          : 'Quotation: Ringgit Malaysia (MYR) per 1 / 100 unit Valas';
+
+        // Table Header
+        let headHtml = `<tr>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider sticky left-0 bg-bnm-navy z-30 sticky-col-shadow whitespace-nowrap">
+            Tanggal
+          </th>`;
+
+        currencies.forEach((cur) => {
+          const base = getBaseCurrencyCode(cur);
+          const colLabel = isInverted ? `${base} / 1 MYR` : cur;
+          headHtml += `<th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider whitespace-nowrap">${colLabel}</th>`;
+        });
+        headHtml += `</tr>`;
+        els.dailyTableHead.innerHTML = headHtml;
+
+        // Table Body
+        if (records.length === 0) {
+          els.dailyTableBody.innerHTML = `
+            <tr>
+              <td colspan="${currencies.length + 1}" class="px-6 py-12 text-center text-slate-500 text-sm">
+                <p class="font-medium text-slate-700">Belum ada data kurs untuk rentang periode yang dipilih.</p>
+                <p class="text-xs mt-1">Pilih <strong>October 2026</strong> untuk data offline tersedia, atau klik <strong>Fetch Live BNM API</strong> / <strong>Import CSV</strong>.</p>
+              </td>
+            </tr>`;
+          return;
+        }
+
+        let bodyHtml = '';
+        records.forEach((rec, idx) => {
+          const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+          bodyHtml += `<tr class="${rowBg} hover:bg-bnm-goldLight/60 transition-colors">
+            <td class="px-4 py-2.5 text-left font-medium text-slate-800 whitespace-nowrap sticky left-0 ${rowBg} z-10 sticky-col-shadow tabular-nums">
+              ${formatDisplayDate(rec.date)}
+            </td>`;
+
+          currencies.forEach((cur) => {
+            const val = getDisplayRate(rec.rates[cur], cur);
+            bodyHtml += `<td class="px-4 py-2.5 text-right text-slate-700 whitespace-nowrap tabular-nums">${formatRateValue(val, cur)}</td>`;
+          });
+          bodyHtml += `</tr>`;
+        });
+
+        els.dailyTableBody.innerHTML = bodyHtml;
+      }
+
+      /**
+       * Compute monthly summary rows grouped by YYYY-MM.
+       */
+      function computeMonthlySummary() {
+        const records = getFilteredRecords();
+        const currencies = state.availableCurrencies;
+        const grouped = {};
+
+        records.forEach((rec) => {
+          const ym = rec.date.slice(0, 7);
+          if (!grouped[ym]) grouped[ym] = [];
+          grouped[ym].push(rec);
+        });
+
+        const months = Object.keys(grouped).sort();
+        const summaryRows = [];
+
+        months.forEach((ym) => {
+          const monthRecs = grouped[ym].sort((a, b) => a.date.localeCompare(b.date));
+          currencies.forEach((cur) => {
+            const validEntries = [];
+            monthRecs.forEach((r) => {
+              const v = getDisplayRate(r.rates[cur], cur);
+              if (v !== null && !isNaN(v)) {
+                validEntries.push({ date: r.date, val: v });
+              }
+            });
+
+            if (validEntries.length === 0) return;
+
+            const sum = validEntries.reduce((acc, item) => acc + item.val, 0);
+            const avg = sum / validEntries.length;
+            const last = validEntries[validEntries.length - 1];
+            const min = Math.min(...validEntries.map((i) => i.val));
+            const max = Math.max(...validEntries.map((i) => i.val));
+
+            summaryRows.push({
+              ym,
+              monthLabel: formatMonthLabel(ym),
+              currency: cur,
+              workDays: validEntries.length,
+              avg,
+              closing: last.val,
+              closingDate: last.date,
+              min,
+              max
+            });
+          });
+        });
+
+        return summaryRows;
+      }
+
+      function renderMonthlyTable() {
+        const rows = computeMonthlySummary();
+        const isInverted = state.filters.quotation === 'fx_per_rm';
+
+        if (rows.length === 0) {
+          els.monthlyTableBody.innerHTML = `
+            <tr>
+              <td colspan="8" class="px-6 py-12 text-center text-slate-500 text-sm">
+                Tidak ada data bulanan untuk rentang periode yang dipilih.
+              </td>
+            </tr>`;
+          return;
+        }
+
+        let html = '';
+        rows.forEach((row, idx) => {
+          const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+          const curLabel = isInverted ? `${getBaseCurrencyCode(row.currency)} / 1 MYR` : row.currency;
+          const curName = CURRENCY_META[row.currency] ? CURRENCY_META[row.currency].name : '';
+
+          html += `<tr class="${rowBg} hover:bg-bnm-goldLight/60 transition-colors">
+            <td class="px-4 py-2.5 text-left font-semibold text-bnm-navy whitespace-nowrap sticky left-0 ${rowBg} z-10 sticky-col-shadow">${row.monthLabel}</td>
+            <td class="px-4 py-2.5 text-left whitespace-nowrap">
+              <span class="font-bold text-slate-800">${curLabel}</span>
+              ${curName ? `<span class="text-xs text-slate-400 ml-1.5 hidden sm:inline">${curName}</span>` : ''}
+            </td>
+            <td class="px-4 py-2.5 text-center text-slate-600 tabular-nums">${row.workDays}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-bnm-navy bg-blue-50/40 tabular-nums">${formatRateValue(row.avg, row.currency)}</td>
+            <td class="px-4 py-2.5 text-right font-bold text-amber-900 bg-bnm-goldLight/70 tabular-nums">${formatRateValue(row.closing, row.currency)}</td>
+            <td class="px-4 py-2.5 text-center text-xs text-slate-600 whitespace-nowrap tabular-nums">${formatDisplayDate(row.closingDate)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600 tabular-nums">${formatRateValue(row.min, row.currency)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600 tabular-nums">${formatRateValue(row.max, row.currency)}</td>
+          </tr>`;
+        });
+
+        els.monthlyTableBody.innerHTML = html;
+      }
+
+      function populateLookupCurrencyDropdown() {
+        const currentVal = els.lookupCurrency.value || 'USD';
+        els.lookupCurrency.innerHTML = state.availableCurrencies
+          .map((cur) => {
+            const meta = CURRENCY_META[cur];
+            const label = meta ? `${cur} — ${meta.name}` : cur;
+            return `<option value="${cur}">${label}</option>`;
+          })
+          .join('');
+        if (state.availableCurrencies.includes(currentVal)) {
+          els.lookupCurrency.value = currentVal;
+        }
+      }
+
+      function renderLookupConverter() {
+        const targetDate = els.lookupDate.value;
+        const cur = els.lookupCurrency.value || state.availableCurrencies[0];
+        const direction = els.lookupDirection.value;
+        const amount = parseFloat(els.lookupAmount.value) || 0;
+
+        // Update Excel Formula Preview (using semicolon separator ';')
+        const colIdx = state.availableCurrencies.indexOf(cur) + 2;
+        els.excelFormulaPreview.textContent = `=VLOOKUP(B2; 'Exchange Rates BNM'!A:M; ${colIdx}; TRUE)`;
+
+        if (!targetDate) {
+          els.lookupResultContent.innerHTML = `<p class="text-sm text-slate-500">Pilih tanggal transaksi untuk mencari kurs.</p>`;
+          return;
+        }
+
+        // VLOOKUP(..., TRUE) exact match or nearest previous business day across all loaded records
+        const sortedAll = [...state.records].sort((a, b) => a.date.localeCompare(b.date));
+        let matchedRec = null;
+        for (let i = sortedAll.length - 1; i >= 0; i--) {
+          if (sortedAll[i].date <= targetDate && sortedAll[i].rates[cur]) {
+            matchedRec = sortedAll[i];
+            break;
+          }
+        }
+
+        if (!matchedRec) {
+          const earliest = sortedAll.length > 0 ? formatDisplayDate(sortedAll[0].date) : '—';
+          els.lookupResultContent.innerHTML = `
+            <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              <p class="font-semibold">Tanggal di luar jangkauan data yang dimuat</p>
+              <p class="text-xs mt-1">Tidak ditemukan kurs pada atau sebelum <strong>${formatFullDateWithDay(targetDate)}</strong>. Data paling awal yang tersedia saat ini adalah <strong>${earliest}</strong>. Silakan muat data bulan tersebut melalui <em>Live API</em> atau <em>Import CSV</em>.</p>
+            </div>`;
+          return;
+        }
+
+        const isExact = matchedRec.date === targetDate;
+        const rawRateMyrPerUnit = matchedRec.rates[cur][state.filters.rateType];
+        const unit = getCurrencyUnit(cur);
+        const baseCode = getBaseCurrencyCode(cur);
+        const ratePerSingleFx = rawRateMyrPerUnit / unit; // MYR per 1 unit of FX
+
+        let convertedVal = 0;
+        let fromLabel = '';
+        let toLabel = '';
+
+        if (direction === 'fx_to_myr') {
+          convertedVal = amount * ratePerSingleFx;
+          fromLabel = `${amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${baseCode}`;
+          toLabel = `RM ${convertedVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        } else {
+          convertedVal = ratePerSingleFx > 0 ? amount / ratePerSingleFx : 0;
+          fromLabel = `RM ${amount.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+          toLabel = `${convertedVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${baseCode}`;
+        }
+
+        const rateTypeLabel = state.filters.rateType === 'middle' ? 'Middle Rate' : state.filters.rateType === 'buying' ? 'Buying Rate' : 'Selling Rate';
+
+        const statusBanner = isExact
+          ? `<div class="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+               <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+               <span><strong>Cocok Persis (Exact Match):</strong> Kurs BNM tersedia langsung pada tanggal <strong>${formatFullDateWithDay(matchedRec.date)}</strong>.</span>
+             </div>`
+          : `<div class="flex items-start gap-2 px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+               <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+               <span><strong>VLOOKUP Fallback (Hari Libur / Akhir Pekan):</strong> Tanggal <strong>${formatFullDateWithDay(targetDate)}</strong> tidak memiliki kurs BNM. Otomatis menggunakan hari kerja terdekat sebelumnya: <strong>${formatFullDateWithDay(matchedRec.date)}</strong>.</span>
+             </div>`;
+
+        els.lookupResultContent.innerHTML = `
+          ${statusBanner}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Kurs BNM (${rateTypeLabel} • Sesi ${state.filters.session})</p>
+              <p class="text-2xl font-bold text-bnm-navy mt-1 tabular-nums">${rawRateMyrPerUnit.toFixed(4)}</p>
+              <p class="text-xs text-slate-500 mt-1">RM per ${unit} ${baseCode} ${unit === 100 ? `(1 ${baseCode} = RM ${ratePerSingleFx.toFixed(6)})` : ''}</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-bnm-navy text-white border border-bnm-navyDark shadow-sm">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-bnm-gold">Hasil Konversi</p>
+              <p class="text-2xl font-bold mt-1 tabular-nums">${toLabel}</p>
+              <p class="text-xs text-slate-300 mt-1">Dari ${fromLabel}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        updateStatusUI();
+        renderDailyTable();
+        renderMonthlyTable();
+        renderLookupConverter();
+      }
+
+      // =========================================================================
+      // 6. LIVE BNM OPEN API FETCHER
+      // =========================================================================
+      async function fetchLiveBnmApi() {
+        const startY = state.filters.fromYear;
+        const startM = state.filters.fromMonth;
+        const endY = state.filters.toYear;
+        const endM = state.filters.toMonth;
+
+        // Build list of (year, month) pairs
+        const startTotal = startY * 12 + (startM - 1);
+        const endTotal = endY * 12 + (endM - 1);
+        const minTotal = Math.min(startTotal, endTotal);
+        const maxTotal = Math.max(startTotal, endTotal);
+
+        if (maxTotal - minTotal > 11) {
+          showToast('Maksimal rentang 12 bulan untuk penarikan Live API sekaligus.', 'warning');
+          return;
+        }
+
+        const monthPairs = [];
+        for (let t = minTotal; t <= maxTotal; t++) {
+          monthPairs.push({ year: Math.floor(t / 12), month: (t % 12) + 1 });
+        }
+
+        // Toggle loading state
+        els.btnFetchLive.disabled = true;
+        els.fetchSpinner.classList.remove('hidden');
+        els.fetchIcon.classList.add('hidden');
+        els.corsAlertBox.classList.add('hidden');
+
+        try {
+          const session = state.filters.session;
+          const dateMap = {}; // { 'YYYY-MM-DD': { USD: { middle, buying, selling } } }
+          const fetchedCurrencies = new Set();
+
+          // Fetch across default 12 currencies for each month
+          const tasks = [];
+          ALL_DEFAULT_CURRENCIES.forEach((curKey) => {
+            const apiCode = CURRENCY_META[curKey].apiCode;
+            monthPairs.forEach(({ year, month }) => {
+              const targetUrl = `https://api.bnm.gov.my/public/exchange-rate/${apiCode}/year/${year}/month/${month}?session=${session}&quote=rm`;
+              const finalUrl = state.proxyUrl
+                ? `${state.proxyUrl}${encodeURIComponent(targetUrl)}`
+                : targetUrl;
+
+              tasks.push(
+                fetch(finalUrl, {
+                  headers: state.proxyUrl ? {} : { 'Accept': 'application/vnd.BNM.API.v1+json' }
+                })
+                  .then((res) => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                  })
+                  .then((json) => {
+                    if (!json || !json.data || !Array.isArray(json.data.rate)) return;
+                    const unit = json.data.unit || 1;
+                    const normalizedKey = unit === 100 ? `${apiCode}100` : apiCode;
+                    fetchedCurrencies.add(normalizedKey);
+
+                    json.data.rate.forEach((item) => {
+                      if (!item.date) return;
+                      if (!dateMap[item.date]) dateMap[item.date] = {};
+                      dateMap[item.date][normalizedKey] = {
+                        middle: Number(item.middle_rate),
+                        buying: Number(item.buying_rate),
+                        selling: Number(item.selling_rate),
+                        simulatedSpread: false
+                      };
+                    });
+                  })
+              );
+            });
+          });
+
+          await Promise.all(tasks);
+
+          const dates = Object.keys(dateMap).sort();
+          if (dates.length === 0) {
+            showToast('BNM API merespons, namun tidak ada data pada periode tersebut.', 'warning');
+          } else {
+            state.records = dates.map((d) => ({ date: d, rates: dateMap[d] }));
+            state.availableCurrencies = ALL_DEFAULT_CURRENCIES.filter((c) => fetchedCurrencies.has(c));
+            state.dataSource = 'live';
+            state.sourceLabel = `Live BNM API (Sesi ${session})`;
+            populateLookupCurrencyDropdown();
+            els.lookupDate.value = dates[dates.length - 1];
+            renderAll();
+            showToast(`Berhasil menarik ${dates.length} hari kerja dari Live BNM API!`, 'success');
+          }
+        } catch (err) {
+          // Likely CORS block or network restriction
+          els.corsAlertBox.classList.remove('hidden');
+          showToast('Gagal mengakses Live BNM API (terhalang CORS browser). Lihat panduan di panel.', 'warning');
+        } finally {
+          els.btnFetchLive.disabled = false;
+          els.fetchSpinner.classList.add('hidden');
+          els.fetchIcon.classList.remove('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 7. SMART CSV PARSER (BNM OPEN DATA & CLASSIC FORMAT)
+      // =========================================================================
+      function parseFlexibleDate(raw) {
+        if (!raw) return null;
+        const s = raw.trim().replace(/^"|"$/g, '');
+
+        // ISO: YYYY-MM-DD
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+        // DD MMM YYYY (e.g., 1 Oct 2026 or 01 Oct 2026)
+        const dmyText = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$/);
+        if (dmyText) {
+          const day = String(Number(dmyText[1])).padStart(2, '0');
+          const monStr = dmyText[2].slice(0, 3).toLowerCase();
+          const monIdx = MONTHS_SHORT.findIndex((m) => m.toLowerCase() === monStr);
+          if (monIdx >= 0) return `${dmyText[3]}-${String(monIdx + 1).padStart(2, '0')}-${day}`;
+        }
+
+        // DD/MM/YYYY
+        const dmySlash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (dmySlash) {
+          return `${dmySlash[3]}-${String(Number(dmySlash[2])).padStart(2, '0')}-${String(Number(dmySlash[1])).padStart(2, '0')}`;
+        }
+
+        return null;
+      }
+
+      function splitCsvLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      function handleCsvImport(text, fileName) {
+        try {
+          const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 0);
+          if (lines.length < 2) {
+            showToast('File CSV kosong atau format tidak dikenali.', 'error');
+            return;
+          }
+
+          // Find header row (first row containing 'date' or 'USD')
+          let headerIdx = 0;
+          for (let i = 0; i < Math.min(lines.length, 10); i++) {
+            const lower = lines[i].toLowerCase();
+            if (lower.includes('date') || lower.includes('usd')) {
+              headerIdx = i;
+              break;
+            }
+          }
+
+          const headers = splitCsvLine(lines[headerIdx]).map((h) => h.replace(/^"|"$/g, '').trim());
+          const lowerHeaders = headers.map((h) => h.toLowerCase());
+
+          const dateMap = {};
+          const foundCurrencies = new Set();
+
+          // Detect BNM Open Data tidy/long format: has 'date' and 'currency' (or 'indicator') and 'rate'/'value'
+          const dateCol = lowerHeaders.findIndex((h) => h === 'date' || h.includes('date') || h === '' || h === 'unnamed: 0');
+          const rateTypeCol = lowerHeaders.findIndex((h) => h.includes('rate_type') || h.includes('type'));
+          const currencyCol = lowerHeaders.findIndex((h) => h === 'currency' || h === 'currency_code');
+
+          if (currencyCol >= 0) {
+            // Long format (e.g., date, currency, middle, buying, selling OR date, currency, rate_type, rate)
+            const valCol = lowerHeaders.findIndex((h) => h === 'rate' || h === 'value');
+            const midCol = lowerHeaders.findIndex((h) => h.includes('middle'));
+            const buyCol = lowerHeaders.findIndex((h) => h.includes('buy'));
+            const sellCol = lowerHeaders.findIndex((h) => h.includes('sell'));
+
+            for (let i = headerIdx + 1; i < lines.length; i++) {
+              const cols = splitCsvLine(lines[i]);
+              const iso = parseFlexibleDate(cols[dateCol >= 0 ? dateCol : 0]);
+              if (!iso) continue;
+              const cur = (cols[currencyCol] || '').toUpperCase().trim();
+              if (!cur) continue;
+
+              foundCurrencies.add(cur);
+              if (!dateMap[iso]) dateMap[iso] = {};
+              if (!dateMap[iso][cur]) dateMap[iso][cur] = { middle: null, buying: null, selling: null, simulatedSpread: false };
+
+              if (rateTypeCol >= 0 && valCol >= 0) {
+                const rt = (cols[rateTypeCol] || '').toLowerCase();
+                const num = parseFloat(cols[valCol]);
+                if (!isNaN(num)) {
+                  if (rt.includes('buy')) dateMap[iso][cur].buying = num;
+                  else if (rt.includes('sell')) dateMap[iso][cur].selling = num;
+                  else dateMap[iso][cur].middle = num;
+                }
+              } else {
+                if (midCol >= 0 && !isNaN(parseFloat(cols[midCol]))) dateMap[iso][cur].middle = parseFloat(cols[midCol]);
+                if (buyCol >= 0 && !isNaN(parseFloat(cols[buyCol]))) dateMap[iso][cur].buying = parseFloat(cols[buyCol]);
+                if (sellCol >= 0 && !isNaN(parseFloat(cols[sellCol]))) dateMap[iso][cur].selling = parseFloat(cols[sellCol]);
+              }
+            }
+          } else {
+            // Wide format (e.g., Date, USD, GBP, EUR, ... OR Date, rate_type, USD, SGD, ...)
+            const dCol = dateCol >= 0 ? dateCol : 0;
+            for (let i = headerIdx + 1; i < lines.length; i++) {
+              const cols = splitCsvLine(lines[i]);
+              const iso = parseFlexibleDate(cols[dCol]);
+              if (!iso) continue;
+
+              let rtKey = 'middle';
+              if (rateTypeCol >= 0) {
+                const rtVal = (cols[rateTypeCol] || '').toLowerCase();
+                if (rtVal.includes('buy')) rtKey = 'buying';
+                else if (rtVal.includes('sell')) rtKey = 'selling';
+                else rtKey = 'middle';
+              }
+
+              if (!dateMap[iso]) dateMap[iso] = {};
+
+              for (let c = 0; c < headers.length; c++) {
+                if (c === dCol || c === rateTypeCol) continue;
+                const curName = headers[c].toUpperCase().replace(/\s+/g, '');
+                if (!curName || curName === 'SESSION' || curName === 'UNIT') continue;
+                const num = parseFloat(cols[c]);
+                if (isNaN(num)) continue;
+
+                foundCurrencies.add(curName);
+                if (!dateMap[iso][curName]) {
+                  dateMap[iso][curName] = { middle: null, buying: null, selling: null, simulatedSpread: false };
+                }
+                dateMap[iso][curName][rtKey] = num;
+              }
+            }
+          }
+
+          const dates = Object.keys(dateMap).sort();
+          if (dates.length === 0 || foundCurrencies.size === 0) {
+            showToast('Tidak ditemukan baris tanggal & kurs yang valid dalam file CSV.', 'error');
+            return;
+          }
+
+          // Fill missing buying/selling only if middle exists (so user doesn't see blanks)
+          dates.forEach((d) => {
+            Object.keys(dateMap[d]).forEach((cur) => {
+              const obj = dateMap[d][cur];
+              if (obj.middle !== null && obj.buying === null) obj.buying = obj.middle;
+              if (obj.middle !== null && obj.selling === null) obj.selling = obj.middle;
+              if (obj.middle === null && obj.buying !== null && obj.selling !== null) {
+                obj.middle = (obj.buying + obj.selling) / 2;
+              }
+            });
+          });
+
+          // Update state and sync filter range to imported CSV bounds
+          state.records = dates.map((d) => ({ date: d, rates: dateMap[d] }));
+          state.availableCurrencies = Array.from(foundCurrencies);
+          state.dataSource = 'csv';
+          state.sourceLabel = `Imported CSV (${fileName})`;
+
+          const [firstY, firstM] = dates[0].split('-').map(Number);
+          const [lastY, lastM] = dates[dates.length - 1].split('-').map(Number);
+          state.filters.fromYear = firstY;
+          state.filters.fromMonth = firstM;
+          state.filters.toYear = lastY;
+          state.filters.toMonth = lastM;
+
+          syncFilterDropdowns();
+          populateLookupCurrencyDropdown();
+          els.lookupDate.value = dates[dates.length - 1];
+          els.corsAlertBox.classList.add('hidden');
+          renderAll();
+          showToast(`Berhasil mengimpor ${dates.length} hari kerja & ${foundCurrencies.size} mata uang dari CSV!`, 'success');
+        } catch (err) {
+          showToast('Terjadi kesalahan saat membaca file CSV.', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 8. EXPORT & COPY HANDLERS
+      // =========================================================================
+      function buildDailyDelimited(delimiter) {
+        const records = getFilteredRecords();
+        const currencies = getActiveCurrencies();
+        const isInverted = state.filters.quotation === 'fx_per_rm';
+
+        const headerCols = ['Date', ...currencies.map((c) => (isInverted ? `${getBaseCurrencyCode(c)}_per_MYR` : c))];
+        const lines = [headerCols.join(delimiter)];
+
+        records.forEach((rec) => {
+          const row = [rec.date]; // ISO YYYY-MM-DD ascending for Excel VLOOKUP
+          currencies.forEach((cur) => {
+            const val = getDisplayRate(rec.rates[cur], cur);
+            row.push(val !== null ? val.toFixed(4) : '');
+          });
+          lines.push(row.join(delimiter));
+        });
+
+        return lines.join('\n');
+      }
+
+      function buildMonthlyDelimited(delimiter) {
+        const rows = computeMonthlySummary();
+        const header = ['Period', 'Currency', 'Work_Days', 'Monthly_Average_PL', 'Month_End_Closing_BS', 'Closing_Date', 'Min', 'Max'];
+        const lines = [header.join(delimiter)];
+
+        rows.forEach((r) => {
+          lines.push([
+            r.ym,
+            r.currency,
+            r.workDays,
+            r.avg.toFixed(4),
+            r.closing.toFixed(4),
+            r.closingDate,
+            r.min.toFixed(4),
+            r.max.toFixed(4)
+          ].join(delimiter));
+        });
+
+        return lines.join('\n');
+      }
+
+      // =========================================================================
+      // 9. INITIALIZATION & EVENT LISTENERS
+      // =========================================================================
+      function initDropdowns() {
+        const monthOptions = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+        els.fromMonth.innerHTML = monthOptions;
+        els.toMonth.innerHTML = monthOptions;
+
+        let yearOptions = '';
+        for (let y = 2018; y <= 2026; y++) {
+          yearOptions += `<option value="${y}">${y}</option>`;
+        }
+        els.fromYear.innerHTML = yearOptions;
+        els.toYear.innerHTML = yearOptions;
+
+        syncFilterDropdowns();
+        populateLookupCurrencyDropdown();
+        els.proxyUrlInput.value = state.proxyUrl;
+      }
+
+      function syncFilterDropdowns() {
+        els.fromMonth.value = String(state.filters.fromMonth);
+        els.fromYear.value = String(state.filters.fromYear);
+        els.toMonth.value = String(state.filters.toMonth);
+        els.toYear.value = String(state.filters.toYear);
+        els.sessionSelect.value = state.filters.session;
+        els.rateTypeSelect.value = state.filters.rateType;
+        els.quotationSelect.value = state.filters.quotation;
+      }
+
+      function bindEvents() {
+        // Filter dropdown changes
+        const onFilterChange = () => {
+          state.filters.fromMonth = Number(els.fromMonth.value);
+          state.filters.fromYear = Number(els.fromYear.value);
+          state.filters.toMonth = Number(els.toMonth.value);
+          state.filters.toYear = Number(els.toYear.value);
+          state.filters.session = els.sessionSelect.value;
+          state.filters.rateType = els.rateTypeSelect.value;
+          state.filters.quotation = els.quotationSelect.value;
+          renderAll();
+        };
+
+        [els.fromMonth, els.fromYear, els.toMonth, els.toYear, els.sessionSelect, els.rateTypeSelect, els.quotationSelect]
+          .forEach((el) => el.addEventListener('change', onFilterChange));
+
+        // Tab Switching
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            state.activeTab = target;
+
+            document.querySelectorAll('.tab-btn').forEach((b) => {
+              const active = b.getAttribute('data-tab') === target;
+              b.classList.toggle('border-bnm-navy', active);
+              b.classList.toggle('text-bnm-navy', active);
+              b.classList.toggle('font-semibold', active);
+              b.classList.toggle('border-transparent', !active);
+              b.classList.toggle('text-slate-500', !active);
+              b.classList.toggle('font-medium', !active);
+            });
+
+            document.querySelectorAll('.tab-panel').forEach((panel) => {
+              panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+            });
+          });
+        });
+
+        // Currency Preset Pills
+        const setPreset = (preset) => {
+          state.currencyPreset = preset;
+          const isMain = preset === 'main';
+          els.presetMain.className = `preset-pill px-3 py-1.5 rounded-full text-xs transition cursor-pointer ${isMain ? 'bg-bnm-navy text-white font-semibold shadow-sm' : 'bg-slate-100 text-slate-700 font-medium hover:bg-slate-200'}`;
+          els.presetAll.className = `preset-pill px-3 py-1.5 rounded-full text-xs transition cursor-pointer ${!isMain ? 'bg-bnm-navy text-white font-semibold shadow-sm' : 'bg-slate-100 text-slate-700 font-medium hover:bg-slate-200'}`;
+          renderDailyTable();
+        };
+
+        els.presetMain.addEventListener('click', () => setPreset('main'));
+        els.presetAll.addEventListener('click', () => setPreset('all'));
+
+        // Live API Fetch
+        els.btnFetchLive.addEventListener('click', fetchLiveBnmApi);
+
+        // CSV Import
+        els.btnImportCsv.addEventListener('click', () => els.csvFileInput.click());
+        els.csvFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => handleCsvImport(ev.target.result, file.name);
+          reader.readAsText(file);
+          e.target.value = ''; // Allow re-uploading same file
+        });
+
+        // Proxy Settings Toggle
+        els.btnToggleProxy.addEventListener('click', () => {
+          els.proxySettingsPanel.classList.toggle('hidden');
+        });
+
+        els.btnSaveProxy.addEventListener('click', () => {
+          state.proxyUrl = els.proxyUrlInput.value.trim();
+          try {
+            localStorage.setItem('bnm_custom_proxy_url', state.proxyUrl);
+          } catch (e) {}
+          showToast(state.proxyUrl ? 'URL CORS Proxy berhasil disimpan.' : 'URL Proxy dikosongkan.', 'success');
+        });
+
+        els.btnClearProxy.addEventListener('click', () => {
+          state.proxyUrl = '';
+          els.proxyUrlInput.value = '';
+          try {
+            localStorage.removeItem('bnm_custom_proxy_url');
+          } catch (e) {}
+          showToast('Pengaturan Proxy dihapus.', 'success');
+        });
+
+        els.btnCopyWorker.addEventListener('click', () => {
+          copyTextToClipboard(els.workerCodeBlock.textContent, 'Kode Cloudflare Worker berhasil disalin!');
+        });
+
+        els.btnCloseCorsAlert.addEventListener('click', () => {
+          els.corsAlertBox.classList.add('hidden');
+        });
+
+        // Reset to Offline Data
+        els.btnResetOffline.addEventListener('click', () => {
+          state.records = buildPreloadedDataset();
+          state.availableCurrencies = [...ALL_DEFAULT_CURRENCIES];
+          state.dataSource = 'offline';
+          state.sourceLabel = 'Data BNM Okt 2026 (Tersedia Offline)';
+          state.filters.fromMonth = 10;
+          state.filters.fromYear = 2026;
+          state.filters.toMonth = 10;
+          state.filters.toYear = 2026;
+          syncFilterDropdowns();
+          populateLookupCurrencyDropdown();
+          els.lookupDate.value = '2026-10-18';
+          renderAll();
+          showToast('Kembali ke data offline resmi BNM Oktober 2026.', 'success');
+        });
+
+        // Copy & Export Daily
+        els.btnCopyDaily.addEventListener('click', () => {
+          copyTextToClipboard(buildDailyDelimited('\t'), 'Tabel harian disalin! Langsung tekan Ctrl+V di Excel.');
+        });
+
+        els.btnExportDailyCsv.addEventListener('click', () => {
+          const fname = `BNM_Daily_${state.filters.session}_${state.filters.rateType}.csv`;
+          downloadCsvFile(fname, buildDailyDelimited(','));
+        });
+
+        // Copy & Export Monthly
+        els.btnCopyMonthly.addEventListener('click', () => {
+          copyTextToClipboard(buildMonthlyDelimited('\t'), 'Rekap bulanan disalin! Langsung tekan Ctrl+V di Excel.');
+        });
+
+        els.btnExportMonthlyCsv.addEventListener('click', () => {
+          const fname = `BNM_Monthly_Summary_${state.filters.session}_${state.filters.rateType}.csv`;
+          downloadCsvFile(fname, buildMonthlyDelimited(','));
+        });
+
+        // Lookup & Converter inputs
+        [els.lookupDate, els.lookupCurrency, els.lookupDirection, els.lookupAmount].forEach((el) => {
+          el.addEventListener('input', renderLookupConverter);
+          el.addEventListener('change', renderLookupConverter);
+        });
+
+        els.btnCopyFormula.addEventListener('click', () => {
+          copyTextToClipboard(els.excelFormulaPreview.textContent, 'Rumus Excel VLOOKUP berhasil disalin!');
+        });
+      }
+
+      // Bootstrap Application
+      initDropdowns();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

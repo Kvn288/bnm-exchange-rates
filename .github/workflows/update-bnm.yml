@@ -1,0 +1,34 @@
+name: Update BNM Exchange Rates
+
+on:
+  schedule:
+    # Jalan otomatis Senin-Jumat jam 12:30 MYT (04:30 UTC) & 17:30 MYT (09:30 UTC)
+    - cron: '30 4 * * 1-5'
+    - cron: '30 9 * * 1-5'
+  workflow_dispatch: # Memungkinkan dijalankan manual kapan saja
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-bnm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch BNM Exchange Rates
+        run: python scripts/fetch_bnm.py
+
+      - name: Commit and Push Updated Rates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/bnm_rates.json
+          git diff --staged --quiet || git commit -m "Auto-update BNM exchange rates"
+          git push

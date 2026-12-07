@@ -1594317,8 +1594317,172 @@
           "selling": 0.016,
           "unit": 100
         }
+      },
+      "2026-12-07": {
+        "AED": {
+          "buying": 113.2892,
+          "middle": 113.3725,
+          "selling": 113.4557,
+          "unit": 100
+        },
+        "AUD": {
+          "buying": 2.7458,
+          "middle": 2.7487,
+          "selling": 2.7515,
+          "unit": 1
+        },
+        "BND": {
+          "buying": 3.2166,
+          "middle": 3.2192,
+          "selling": 3.2217,
+          "unit": 1
+        },
+        "CAD": {
+          "buying": 2.9293,
+          "middle": 2.9316,
+          "selling": 2.9339,
+          "unit": 1
+        },
+        "CHF": {
+          "buying": 4.8861,
+          "middle": 4.8902,
+          "selling": 4.8943,
+          "unit": 1
+        },
+        "CNY": {
+          "buying": 0.6242,
+          "middle": 0.6247,
+          "selling": 0.6251,
+          "unit": 1
+        },
+        "EGP": {
+          "buying": 0.0771,
+          "middle": 0.0772,
+          "selling": 0.0773,
+          "unit": 1
+        },
+        "EUR": {
+          "buying": 4.5151,
+          "middle": 4.5192,
+          "selling": 4.5233,
+          "unit": 1
+        },
+        "GBP": {
+          "buying": 5.4126,
+          "middle": 5.418,
+          "selling": 5.4234,
+          "unit": 1
+        },
+        "HKD": {
+          "buying": 53.1085,
+          "middle": 53.1478,
+          "selling": 53.1871,
+          "unit": 100
+        },
+        "IDR": {
+          "buying": 0.0226,
+          "middle": 0.0226,
+          "selling": 0.0227,
+          "unit": 100
+        },
+        "INR": {
+          "buying": 4.4809,
+          "middle": 4.4844,
+          "selling": 4.4879,
+          "unit": 100
+        },
+        "JPY": {
+          "buying": 2.5919,
+          "middle": 2.594,
+          "selling": 2.5961,
+          "unit": 100
+        },
+        "KHR": {
+          "buying": 0.1012,
+          "middle": 0.1019,
+          "selling": 0.1025,
+          "unit": 100
+        },
+        "KRW": {
+          "buying": 0.317,
+          "middle": 0.3174,
+          "selling": 0.3178,
+          "unit": 100
+        },
+        "MMK": {
+          "buying": 0.1987,
+          "middle": 0.1989,
+          "selling": 0.199,
+          "unit": 100
+        },
+        "NPR": {
+          "buying": 2.8005,
+          "middle": 2.8027,
+          "selling": 2.8049,
+          "unit": 100
+        },
+        "NZD": {
+          "buying": 2.2461,
+          "middle": 2.2481,
+          "selling": 2.2502,
+          "unit": 1
+        },
+        "PHP": {
+          "buying": 6.4753,
+          "middle": 6.487,
+          "selling": 6.4988,
+          "unit": 100
+        },
+        "PKR": {
+          "buying": 1.5057,
+          "middle": 1.5075,
+          "selling": 1.5092,
+          "unit": 100
+        },
+        "SAR": {
+          "buying": 110.8418,
+          "middle": 110.9276,
+          "selling": 111.0134,
+          "unit": 100
+        },
+        "SDR": {
+          "buying": null,
+          "middle": 5.5593,
+          "selling": null,
+          "unit": 1
+        },
+        "SGD": {
+          "buying": 3.2161,
+          "middle": 3.2193,
+          "selling": 3.2225,
+          "unit": 1
+        },
+        "THB": {
+          "buying": 12.2077,
+          "middle": 12.2201,
+          "selling": 12.2325,
+          "unit": 100
+        },
+        "TWD": {
+          "buying": 12.6133,
+          "middle": 12.6281,
+          "selling": 12.643,
+          "unit": 100
+        },
+        "USD": {
+          "buying": 4.161,
+          "middle": 4.164,
+          "selling": 4.167,
+          "unit": 1
+        },
+        "VND": {
+          "buying": 0.016,
+          "middle": 0.016,
+          "selling": 0.016,
+          "unit": 100
+        }
       }
     }
   },
-  "updated_at": "2026-12-07 13:46:30 MYT"
+  "updated_at": "2026-12-07 18:44:55 MYT"
 }
